@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f7f7f0;
+  --foreground: #162b32;
+  --card: #fffefa;
+  --card-foreground: #162b32;
+  --primary: #173f4a;
+  --primary-foreground: #fffefa;
+  --muted: #e9efeb;
+  --muted-foreground: #465d62;
+  --border: #d7e0da;
+  --ring: #316775;
+  --radius: 0.75rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --radius-xl: var(--radius);
+  --font-sans: "Segoe UI", system-ui, sans-serif;
+  --font-serif: Georgia, "Times New Roman", serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+
+.neighborhood {
+  isolation: isolate;
+  background: #dce9dc;
+}
+
+.neighborhood::before {
+  position: absolute;
+  z-index: -2;
+  inset: -45%;
+  content: "";
+  transform: rotate(-23deg);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 37px, #f4f5e9 37px 45px),
+    repeating-linear-gradient(90deg, #d8e6d7 0 48px, #f4f5e9 48px 56px, #c9ddcc 56px 96px, #f4f5e9 96px 104px);
+}
+
+.neighborhood-road {
+  position: absolute;
+  z-index: -1;
+  width: 145%;
+  height: 11%;
+  border: 1px solid #e1ddc7;
+  background: #faf7e7;
+}
+
+.neighborhood-road-diagonal {
+  top: 43%;
+  left: -22%;
+  transform: rotate(-24deg);
+}
+
+.neighborhood-road-cross {
+  top: 57%;
+  left: -16%;
+  transform: rotate(32deg);
+}

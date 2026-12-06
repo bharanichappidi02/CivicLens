@@ -1,0 +1,6 @@
+{
+  "bounds": [77.25, 12.65, 77.95, 13.32],
+  "expectedCounts": {"Central": 63, "East": 50, "North": 72, "South": 72, "West": 112},
+  "fields": {"corporation": "Corporatio", "number": "ward_id", "name": "ward_name"},
+  "stripMatchingNumberPrefix": true
+}

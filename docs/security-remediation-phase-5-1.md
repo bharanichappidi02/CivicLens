@@ -1,0 +1,28 @@
+# Phase 5.1 security remediation
+
+Only local fixtures and explicitly configured staging are in scope. Keep official routing and public publication disabled.
+
+## Local and staging configuration
+
+Configure `CIVICLENS_TRUSTED_SUPABASE_URL` with the same exact URL as `NEXT_PUBLIC_SUPABASE_URL` in the selected local or staging app. Store that project's server-only key as `CIVICLENS_SUPABASE_SECRET_KEY` in the environment's secret store. The trusted client uses a separate client instance without citizen cookies. Leave these settings empty on the synthetic demo deployment. The migration owner must apply the database changes before an application build using their new RPCs is deployed.
+
+The PGlite suite replays migrations and checks permissions with synthetic roles. Managed Storage, project-default grants, PostgREST, and the intended app configuration require separate staging verification. Use only synthetic accounts and images.
+
+After migration 21, all report submissions use the trusted app path. Coordinate the application upgrade with the database change. Old application builds depend on the retired citizen insert and upload grants. If the trusted client or request-budget RPC is unavailable, protected operations return an unavailable state. Existing report and photo reads continue through their existing authorization paths.
+
+Request budgets use ten-minute database windows. Each operation has an account quota and separate account and global concurrency caps. Database leases normally release when the operation ends and expire after two minutes if release fails. Budget rows contain account IDs and counts. A subsequent request for that operation prunes past windows and expired leases. Service credentials retain their project-wide privilege and belong only in the server environment.
+
+## Rollback boundaries
+
+Keep the private location projection and the existing report and evidence rows. For a rollback of the UI or handler, retain the trusted ingestion adapter and restrictive grants. Disable duplicate lookup, AI persistence, or photo ingestion while replacing the affected adapter if necessary. Once callers are detached, the new RPCs and request-budget tables can be removed independently. Retain `analysis_validated_at` for records processed through the trusted path. Restoring an older release that relies on direct citizen inserts or raw photo uploads would reintroduce the documented findings.
+
+Admin resolution RPC and bucket access remain staff-scoped. Phase 5.1 places budgets around evidence processing in the app. Binding bytes to resolution digests and changing direct staff evidence ingestion are S5 work.
+
+| Finding | Cause and current protection | Correction and compatibility | Regression checks and rollback |
+| --- | --- | --- | --- |
+| S1 | Recent rows are readable under authenticated RLS. The current RPC limits category, distance, time, and result count but returns identifiers. | Revoke projection access, keep the existing detail RPC staff-only, and offer a server-only RPC returning one boolean from a rounded search origin. Keep the report submission flow and existing rows. | Verify anonymous and citizen denials, staff access, lookup behavior, and projection refresh. To roll back, disable the citizen lookup while retaining projection restrictions. |
+| S2 | The app verifies receipts, but database column grants allow a direct insert of analysis fields. | Revoke those grants and insert verified results through a server-only RPC after checking the receipt and citizen session. Label historical findings as unverified provenance and retain them. | Exercise direct inserts and calls under citizen, anonymous, and trusted roles. On rollback, accept manual submissions and keep trusted fields write-protected. |
+| S3 | Permanent uploads check signatures and retain original bytes. AI and resolution already have a bounded decoder. | Reuse the decoder before citizen evidence storage, restrict new Storage writes to trusted ingestion, and allow owners to read server-uploaded photos only when attached to their report. Retain legacy objects and access. | Test invalid content, orientation, metadata, size, upload errors and policy denials. On rollback, retain read policies and fall back to text-only submissions while ingestion is unavailable. |
+| S4 | Expensive routes lack shared request budgets and some parse bodies before limiting bytes. | Add bounded parsing, database-backed per-account budgets and leases, and global concurrency limits. Route expensive writes and lookup through trusted entry points. Existing reports are unaffected. | Test exhaustion, release and expiry, role denial, and oversized bodies. Roll back route budgets with the associated application release while keeping permission restrictions. |
+| S5 | Staff authentication, two-person review, and object checks are present, but digests enter through the admin RPC. | Future work would bind digests to sanitized stored bytes in trusted ingestion and version the evidence record. Existing evidence would retain its historical provenance. | Future tests should cover digest mismatches, duplicate content, retry outcomes, and review independence. Preserve existing evidence and disable the new ingestion path if rolled back. |
+| S6 | Provider labels exist and Gemini is opt-in, but OpenAI starts enabled and reverse geocoding sends exact coordinates. | Future work would require affirmative provider-specific sharing and a separate disclosure before network geocoding, with manual entry available. Historical records would remain readable. | Future browser and API checks should prove no upstream request before consent. Disable provider/geocoding calls if the consent flow is rolled back. |

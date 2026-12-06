@@ -1,0 +1,57 @@
+name: CivicLens checks
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  application:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  native-postgis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgis:
+        image: postgis/postgis:17-3.7
+        env:
+          POSTGRES_PASSWORD: civic-fixture-only
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replay migrations and run spatial fixtures
+        env:
+          POSTGIS_CONTAINER: ${{ job.services.postgis.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The image preinstalls PostGIS in its default database. Start from template0
+          # so the migration installs PostGIS into the schema CivicLens uses.
+          docker exec "$POSTGIS_CONTAINER" createdb -U postgres -T template0 civic_test
+          for sql in tests/supabase-fixture.sql supabase/migrations/*.sql tests/issue-routing.postgis.sql tests/sla-phase43.sql tests/public-impact.sql; do
+            echo "Running $sql"
+            docker exec -i "$POSTGIS_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres civic_test < "$sql"
+          done
+          bash tests/issue-link-concurrency.sh

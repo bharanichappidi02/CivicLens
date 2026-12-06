@@ -1,0 +1,15 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {"corporation_code": "DEMONSTRATION", "ward_number": "DEMO-A", "name": "Synthetic West — non-official"},
+      "geometry": {"type": "Polygon", "coordinates": [[[77.50, 12.90], [77.51, 12.90], [77.51, 12.91], [77.50, 12.91], [77.50, 12.90]]]}
+    },
+    {
+      "type": "Feature",
+      "properties": {"corporation_code": "DEMONSTRATION", "ward_number": "DEMO-B", "name": "Synthetic East — non-official"},
+      "geometry": {"type": "Polygon", "coordinates": [[[77.51, 12.90], [77.52, 12.90], [77.52, 12.91], [77.51, 12.91], [77.51, 12.90]]]}
+    }
+  ]
+}

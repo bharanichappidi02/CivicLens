@@ -1,0 +1,5 @@
+{
+  "bounds": [77.49, 12.89, 77.53, 12.92],
+  "expectedCounts": {"DEMONSTRATION": 2},
+  "fields": {"corporation": "corporation_code", "number": "ward_number", "name": "name"}
+}
